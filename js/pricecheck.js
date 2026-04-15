@@ -25,10 +25,17 @@
     }
 
     result.classList.remove('price-card--error');
+    const profit = (product.price !== null && product.cost !== null)
+      ? product.price - product.cost
+      : null;
     result.innerHTML = `
       <div class="price-card__name">${ui.escapeHTML(product.name)}</div>
       ${product.category ? `<div class="price-card__category">${ui.escapeHTML(product.category)}</div>` : ''}
       <div class="price-card__price">${product.price !== null ? ui.fmtMoney(product.price) : 'غير محدد'}</div>
+      <div class="price-card__cost-row">
+        <span>سعر الشراء: <strong>${product.cost !== null ? ui.fmtMoney(product.cost) : '—'}</strong></span>
+        ${profit !== null ? `<span>الربح: <strong style="color:var(--success)">${ui.fmtMoney(profit)}</strong></span>` : ''}
+      </div>
       <div class="price-card__code">${ui.escapeHTML(product.code)}</div>
     `;
   }

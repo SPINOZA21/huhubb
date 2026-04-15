@@ -38,6 +38,7 @@
           <td class="code-cell">${ui.escapeHTML(p.code)}</td>
           <td>${ui.escapeHTML(p.name)}</td>
           <td><span class="category-pill">${ui.escapeHTML(p.category || '—')}</span></td>
+          <td class="col-num">${p.cost !== null ? ui.fmtMoney(p.cost) : '—'}</td>
           <td class="col-num"><strong>${p.price !== null ? ui.fmtMoney(p.price) : '—'}</strong></td>
           <td><button class="btn btn--sm btn--gold" data-add="${ui.escapeHTML(p.code)}">+ للفاتورة</button></td>
         </tr>

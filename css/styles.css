@@ -803,6 +803,24 @@ a {
   margin-top: 8px;
 }
 
+.price-card__cost-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 6px;
+  padding: 10px 14px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  flex-wrap: wrap;
+}
+
+.price-card__cost-row strong {
+  color: var(--text);
+  margin-inline-start: 6px;
+}
+
 .price-card--error {
   border-color: var(--danger);
 }

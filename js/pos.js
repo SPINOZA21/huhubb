@@ -161,7 +161,7 @@
         <div class="search-results__item" data-code="${ui.escapeHTML(p.code)}">
           <div>
             <div class="search-results__name">${ui.escapeHTML(p.name)}</div>
-            <div class="search-results__meta">${ui.escapeHTML(p.code)} • ${ui.escapeHTML(p.category || '')}</div>
+            <div class="search-results__meta">${ui.escapeHTML(p.code)} • ${ui.escapeHTML(p.category || '')}${p.cost !== null ? ' • شراء: ' + ui.fmtMoney(p.cost) : ''}</div>
           </div>
           <div class="search-results__price">${p.price !== null ? ui.fmtMoney(p.price) : '—'}</div>
         </div>
