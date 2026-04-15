@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4d37a"/>
+      <stop offset="50%" stop-color="#c9a24b"/>
+      <stop offset="100%" stop-color="#8a6a22"/>
+    </linearGradient>
+    <linearGradient id="gemGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff6d6"/>
+      <stop offset="100%" stop-color="#c9a24b"/>
+    </linearGradient>
+  </defs>
+  <!-- الخلفية الدائرية -->
+  <circle cx="60" cy="60" r="58" fill="#111" stroke="url(#goldGrad)" stroke-width="3"/>
+  <!-- الجوهرة الأساسية -->
+  <g transform="translate(60,60)">
+    <polygon points="0,-32 28,-8 18,28 -18,28 -28,-8" fill="url(#gemGrad)" stroke="#8a6a22" stroke-width="1.5"/>
+    <polygon points="0,-32 28,-8 0,-4" fill="#f4d37a" opacity="0.6"/>
+    <polygon points="0,-32 -28,-8 0,-4" fill="#fff6d6" opacity="0.4"/>
+    <polygon points="0,-4 28,-8 18,28" fill="#c9a24b"/>
+    <polygon points="0,-4 -28,-8 -18,28" fill="#a0802f"/>
+    <polygon points="0,-4 18,28 -18,28" fill="#c9a24b" opacity="0.7"/>
+  </g>
+  <!-- بريق -->
+  <circle cx="50" cy="42" r="2" fill="#fff" opacity="0.8"/>
+  <circle cx="72" cy="50" r="1.5" fill="#fff" opacity="0.6"/>
+</svg>

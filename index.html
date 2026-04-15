@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#c9a24b">
+  <meta name="description" content="نظام نقطة البيع - جوهرة الحرمين">
+  <title>جوهرة الحرمين - نظام نقطة البيع</title>
+
+  <!-- ملف التعريف PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon.ico">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- خطوط Google العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- أوراق الأنماط -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+
+  <!-- مكتبات الطرف الثالث — نسخ محلية لضمان العمل أوفلاين -->
+  <!-- SheetJS لقراءة ملفات Excel -->
+  <script src="js/vendor/xlsx.full.min.js"></script>
+  <!-- قراءة الباركود عبر الكاميرا -->
+  <script src="js/vendor/html5-qrcode.min.js"></script>
+  <!-- توليد رمز QR للفاتورة -->
+  <script src="js/vendor/qrcode.min.js"></script>
+</head>
+<body>
+  <!-- شريط علوي - يظهر بعد تسجيل الدخول -->
+  <header id="topbar" class="topbar" hidden>
+    <div class="topbar__brand">
+      <img src="assets/logo.svg" alt="الشعار" class="topbar__logo">
+      <div class="topbar__title">
+        <span class="topbar__name">جوهرة الحرمين</span>
+        <span class="topbar__tagline">Jewel of the Two Holy Mosques</span>
+      </div>
+    </div>
+    <nav class="topbar__nav">
+      <a href="#/dashboard" class="nav-link" data-nav="dashboard">الرئيسية</a>
+      <a href="#/pos" class="nav-link" data-nav="pos">نقطة البيع</a>
+      <a href="#/pricecheck" class="nav-link" data-nav="pricecheck">فحص السعر</a>
+      <a href="#/products" class="nav-link" data-nav="products">المنتجات</a>
+      <a href="#/invoices" class="nav-link" data-nav="invoices">الفواتير</a>
+    </nav>
+    <div class="topbar__actions">
+      <button id="themeToggle" class="icon-btn" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
+      <span id="currentUser" class="topbar__user"></span>
+      <button id="logoutBtn" class="btn btn--ghost">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main id="app" class="app">
+    <!-- ═════════════ صفحة تسجيل الدخول ═════════════ -->
+    <section id="view-login" class="view view--login" hidden>
+      <div class="login-card">
+        <img src="assets/logo.svg" alt="شعار جوهرة الحرمين" class="login-card__logo">
+        <h1 class="login-card__title">جوهرة الحرمين</h1>
+        <p class="login-card__subtitle">نظام إدارة المبيعات</p>
+        <form id="loginForm" class="login-form">
+          <label class="field">
+            <span>اسم المستخدم</span>
+            <input type="text" id="loginUser" autocomplete="username" required placeholder="admin">
+          </label>
+          <label class="field">
+            <span>كلمة المرور</span>
+            <input type="password" id="loginPass" autocomplete="current-password" required placeholder="admin">
+          </label>
+          <button type="submit" class="btn btn--primary btn--lg">دخول</button>
+          <p id="loginError" class="form-error" hidden></p>
+        </form>
+        <p class="login-card__hint">بيانات الدخول الافتراضية: admin / admin</p>
+      </div>
+    </section>
+
+    <!-- ═════════════ لوحة التحكم ═════════════ -->
+    <section id="view-dashboard" class="view" hidden>
+      <div class="dashboard">
+        <h2 class="view-title">القائمة الرئيسية</h2>
+        <div id="syncStatus" class="sync-status"></div>
+        <div class="tile-grid">
+          <a href="#/pos" class="tile tile--primary">
+            <div class="tile__icon">🧾</div>
+            <div class="tile__title">نقطة البيع</div>
+            <div class="tile__desc">إنشاء وطباعة الفواتير</div>
+          </a>
+          <a href="#/pricecheck" class="tile">
+            <div class="tile__icon">💰</div>
+            <div class="tile__title">فحص السعر</div>
+            <div class="tile__desc">عرض سعر المنتج سريعاً</div>
+          </a>
+          <a href="#/products" class="tile">
+            <div class="tile__icon">📦</div>
+            <div class="tile__title">المنتجات</div>
+            <div class="tile__desc">استعراض وبحث المنتجات</div>
+          </a>
+          <a href="#/invoices" class="tile">
+            <div class="tile__icon">📚</div>
+            <div class="tile__title">سجل الفواتير</div>
+            <div class="tile__desc">مراجعة وإعادة طباعة</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ شاشة نقطة البيع (POS) ═════════════ -->
+    <section id="view-pos" class="view" hidden>
+      <h2 class="view-title">نقطة البيع</h2>
+      <div class="pos">
+        <!-- لوحة البحث والماسح -->
+        <div class="pos__search">
+          <div class="scan-row">
+            <input type="text" id="scanInput" class="scan-input" placeholder="امسح الباركود أو اكتبه ثم اضغط Enter" autocomplete="off" inputmode="text">
+            <button id="openCameraBtn" class="btn btn--gold" type="button" title="مسح بالكاميرا">📷 الكاميرا</button>
+          </div>
+          <div class="search-row">
+            <input type="text" id="posSearch" class="search-input" placeholder="بحث يدوي: اسم المنتج / الباركود / الفئة" autocomplete="off">
+            <div id="posSearchResults" class="search-results" hidden></div>
+          </div>
+        </div>
+
+        <!-- جدول السلة -->
+        <div class="pos__cart">
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>الباركود</th>
+                <th>المنتج</th>
+                <th class="col-num">السعر</th>
+                <th class="col-num">الكمية</th>
+                <th class="col-num">المجموع الفرعي</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cartBody">
+              <tr class="cart-empty"><td colspan="6">السلة فارغة — ابدأ بمسح منتج</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- لوحة المجاميع والدفع -->
+        <aside class="pos__totals">
+          <div class="totals-row">
+            <span>المجموع الفرعي</span>
+            <strong id="subtotalAmt">0.00 ر.س</strong>
+          </div>
+          <div class="discount-row">
+            <label>
+              <span>الخصم</span>
+              <div class="discount-controls">
+                <select id="discountType">
+                  <option value="percent">نسبة %</option>
+                  <option value="fixed">مبلغ ثابت</option>
+                </select>
+                <input type="number" id="discountValue" min="0" step="0.01" value="0">
+              </div>
+            </label>
+            <span id="discountAmt" class="discount-amt">-0.00 ر.س</span>
+          </div>
+          <div class="totals-row totals-row--grand">
+            <span>الإجمالي</span>
+            <strong id="totalAmt">0.00 ر.س</strong>
+          </div>
+          <div class="payment-row">
+            <span>طريقة الدفع</span>
+            <div class="payment-options">
+              <label><input type="radio" name="payment" value="cash" checked> نقدي</label>
+              <label><input type="radio" name="payment" value="card"> بطاقة</label>
+            </div>
+          </div>
+          <div class="pos__actions">
+            <button id="clearCartBtn" class="btn btn--ghost">إفراغ السلة</button>
+            <button id="checkoutBtn" class="btn btn--primary btn--lg">💾 حفظ وطباعة</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═════════════ شاشة فحص السعر ═════════════ -->
+    <section id="view-pricecheck" class="view" hidden>
+      <h2 class="view-title">فحص السعر</h2>
+      <div class="pricecheck">
+        <div class="pricecheck__scan">
+          <input type="text" id="priceCheckInput" class="scan-input scan-input--big" placeholder="امسح الباركود أو اكتبه ثم Enter" autocomplete="off">
+          <button id="priceCheckCameraBtn" class="btn btn--gold" type="button">📷 الكاميرا</button>
+        </div>
+        <div id="priceCheckResult" class="price-card">
+          <div class="price-card__placeholder">في انتظار مسح الباركود...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ شاشة المنتجات ═════════════ -->
+    <section id="view-products" class="view" hidden>
+      <div class="view-header">
+        <h2 class="view-title">المنتجات</h2>
+        <div class="view-actions">
+          <span id="productsMeta" class="meta-text"></span>
+          <button id="refreshProductsBtn" class="btn btn--gold">🔄 تحديث من GitHub</button>
+        </div>
+      </div>
+      <div class="products-filters">
+        <input type="text" id="productsSearch" class="search-input" placeholder="بحث: اسم / باركود / فئة">
+        <select id="categoryFilter" class="search-input">
+          <option value="">كل الفئات</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th data-sort="code">الباركود</th>
+              <th data-sort="name">اسم المنتج</th>
+              <th data-sort="category">الفئة</th>
+              <th data-sort="price" class="col-num">السعر</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+        <div id="productsEmpty" class="empty-state" hidden>لا توجد منتجات مطابقة</div>
+      </div>
+      <div class="pagination">
+        <button id="prevPageBtn" class="btn btn--ghost">السابق</button>
+        <span id="pageInfo" class="meta-text"></span>
+        <button id="nextPageBtn" class="btn btn--ghost">التالي</button>
+      </div>
+    </section>
+
+    <!-- ═════════════ سجل الفواتير ═════════════ -->
+    <section id="view-invoices" class="view" hidden>
+      <div class="view-header">
+        <h2 class="view-title">سجل الفواتير</h2>
+        <div class="view-actions">
+          <button id="exportCsvBtn" class="btn btn--gold">⬇ تصدير CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="invoices-table">
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>التاريخ والوقت</th>
+              <th>عدد الأصناف</th>
+              <th class="col-num">الإجمالي</th>
+              <th>طريقة الدفع</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="invoicesBody"></tbody>
+        </table>
+        <div id="invoicesEmpty" class="empty-state" hidden>لا توجد فواتير محفوظة بعد</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- عنصر الطباعة المخفي -->
+  <div id="print-area" data-print-format="thermal"></div>
+
+  <!-- حاوية النوافذ المنبثقة -->
+  <div id="modal-root"></div>
+
+  <!-- Toast / رسائل سريعة -->
+  <div id="toast-root" class="toast-root"></div>
+
+  <!-- ═════════════ تحميل نصوص التطبيق ═════════════ -->
+  <!-- الترتيب مهم: config أولاً، ثم المكتبات المساعدة، ثم العرض -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/db.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/router.js"></script>
+  <script defer src="js/products.js"></script>
+  <script defer src="js/search.js"></script>
+  <script defer src="js/scanner.js"></script>
+  <script defer src="js/pos.js"></script>
+  <script defer src="js/invoice.js"></script>
+  <script defer src="js/pricecheck.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
